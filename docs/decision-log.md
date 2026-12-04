@@ -272,8 +272,14 @@ Cada entrada: **fecha · decisión · por qué · alternativa descartada**.
   nunca llamó a Gemini (0 marcas en el log del contenedor desde el 21-oct), el modelo usado
   por `ia-service` era `gemini-flash-lite-latest`, y ninguna sesión de Hermes usó
   `provider=gemini` después del 19-oct. Se cierra la superficie: se **borraron las 2 API
-  keys** de Gemini del proyecto y se **deshabilitó la API** `generativelanguage.googleapis.com`
-  en `dashwhat`.
+  keys** de Gemini del proyecto, se **deshabilitó la API** `generativelanguage.googleapis.com`
+  y finalmente se **eliminó el proyecto `dashwhat`** completo (no tenía instancias, discos,
+  buckets, IPs, Cloud Run, Functions, SQL ni Scheduler: era un cascarón de una app anterior).
+- **Presupuesto**: el presupuesto de alertas existente (`Alerta gasto`, USD 35) estaba
+  **filtrado a un solo proyecto** (`projects/514943410003`), por eso el abuso en `dashwhat`
+  no disparó ningún aviso. Se reemplazó por uno único de **USD 40 mensuales a nivel de toda
+  la cuenta** (`Alerta gasto total (toda la cuenta)`) con umbrales 50%, 80% y 100% del gasto
+  real más 100% del proyectado.
 - **Descartado**: (a) rotar la key y seguir usando Gemini — el usuario no quiere depender de
   Google AI hasta cerrar el incidente; (b) dejarlo sin fallback — OpenRouter ya está pago y
   en uso en todo el stack, y cubre la disponibilidad cuando Groq falla.
