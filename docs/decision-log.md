@@ -252,5 +252,31 @@ Cada entrada: **fecha · decisión · por qué · alternativa descartada**.
 - **Por qué**: antes los números a ignorar estaban hardcodeados en un `phones.json` dentro de `dashWhat2` que requería reiniciar el contenedor o editar archivos en la VM. Con este esquema, Juanma puede marcar un delivery, proveedor o familiar con 1 clic desde el dashboard web sin tocar código ni reiniciar contenedores, evitando ensuciar MongoDB (`chatsV2`), Chatwoot y el ERPNext con chats no comerciales.
 - **Descartado**: filtrado únicamente en memoria o únicamente en Baileys (si Baileys reiniciaba o se desincronizaba, los mensajes llegaban al backend y se guardaban en Mongo).
 
+## 2026-10-16 — Auditoría del payload de WhatsApp (P0 / Idea #20) e identidad `@lid` ↔ teléfono
+
+- **Decisión**: La unificación de identidad entre WhatsApp, Chatwoot y ERPNext se basará en el par `@lid` ↔ teléfono provisto directamente por Baileys en `key.remoteJidAlt` con `addressingMode: 'lid'`. No se modifica el pipeline de recepción en `dashWhat2`/`messageParser.js`; la persistencia del par y metadatos se integrará en el backend y el nuevo modelo de MongoDB (`chatsV3`).
+- **Por qué**: La auditoría empírica en producción (25/25 mensajes reales analizados mediante `[RAW-PAYLOAD]` y `[AUDIT-PAYLOAD]`) demostró que Baileys entrega consistentemente el par `@lid` (en `remoteJid`) y teléfono (en `remoteJidAlt`), y que dicho sobre llega 100% intacto a `POST /api/messages` del backend. La pérdida de identidad no ocurría en el transporte ni en el parseo, sino en la persistencia (`mongo.service.js:saveMessage()`), que descartaba el objeto `key`. No se pierde ningún mensaje de cliente.
+- **Descartado**: (a) Reconstruir o alterar `dashWhat2` para inferir identidades; (b) Inferir el teléfono por scraping secundario o webhooks adicionales; (c) Descartar `@lid` (es el identificador nativo del protocolo de WhatsApp).
+
+## 2026-12-03 — Se retira Google AI Studio como fallback de IA (incidente de facturación)
+
+- **Decisión**: `ia-service` deja de usar Google AI Studio como fallback. La cadena queda
+  **Groq (`openai/gpt-oss-120b`) → OpenRouter (`qwen/qwen3.8-flash`)** mediante
+  `OPEN_ROUTER_API_KEY`. Se quita `google-genai` de `requirements.txt` y se elimina
+  `GOOGLE_API_KEY` de los `.env` (local y VM).
+- **Por qué**: el 1-dic-2026 el proyecto GCP **`dashwhat`** recibió **8.129 requests** a
+  `generativelanguage.googleapis.com` (15:16–20:54 UTC), **1,41 M tokens de salida** en
+  `gemini-4-neon` (847k), `gemini-4-carbon` (547k), `gemini-4-argon` (13k) y
+  `gemini-4-hydrogen` (299), desde **7 regiones** distintas y con **1.665 respuestas 429**.
+  Cloud Support lo reportó como *suspicious activity*. No fue nuestro tráfico: producción
+  nunca llamó a Gemini (0 marcas en el log del contenedor desde el 21-oct), el modelo usado
+  por `ia-service` era `gemini-flash-lite-latest`, y ninguna sesión de Hermes usó
+  `provider=gemini` después del 19-oct. Se cierra la superficie: se **borraron las 2 API
+  keys** de Gemini del proyecto y se **deshabilitó la API** `generativelanguage.googleapis.com`
+  en `dashwhat`.
+- **Descartado**: (a) rotar la key y seguir usando Gemini — el usuario no quiere depender de
+  Google AI hasta cerrar el incidente; (b) dejarlo sin fallback — OpenRouter ya está pago y
+  en uso en todo el stack, y cubre la disponibilidad cuando Groq falla.
+
 
 
