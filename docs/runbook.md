@@ -264,7 +264,7 @@ Los 4 flujos críticos pasan con `integracion@`: **crear pedido, cobrar, entrega
 
 ## 8. Disco y backups
 
-- El disco de la VM está **al ~85%** (≈4 GB libres de 29 GB). Antes de builds grandes
+- El disco de la VM está **al ~55%** (disco ampliado a 60 GB, ≈27 GB libres de 58 GB útiles). Antes de builds grandes
   (`docker compose build`), chequear `df -h /`. Si falta espacio:
   `docker image prune -f` (solo imágenes huérfanas; no toca volúmenes).
 - **No correr `docker compose down`** en la raíz: baja los cuatro servicios de golpe.

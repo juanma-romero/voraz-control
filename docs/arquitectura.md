@@ -97,7 +97,7 @@ Todo por HTTP/REST, dentro de la red Docker compartida:
 
 ### Producción (GCP)
 - VM `instance-voraz-main`, zona `us-central1-f`, IP `34.44.100.213`.
-- `e2-standard-2`: 2 vCPU, 8 GB RAM, disco de arranque 29 GB (uso ~85%).
+- `e2-standard-2`: 2 vCPU, 8 GB RAM, disco de 60 GB (58 GB útiles, 31 GB en uso ~55%, 27 GB libres).
 - Ubuntu 24.04 LTS, todo en Docker.
 - Acceso: `ssh voraz` (usuario `xjuanma_romerox`).
 - Servicios: los cuatro propios + ERPNext (frappe_docker) + Chatwoot.
